@@ -18,6 +18,7 @@ from common import (
 
 AMR_MODEL_PATH = BASE_DIR / "best_amr.pt"
 NONE_OPTION = "(none)"
+IMAGE_WIDTH_RATIO = 0.6  # share of the page width used by the two plate images (smaller = smaller images)
 
 setup_page("i3L Antimicrobial Resistance", "i3L AI-based Antimicrobial Resistance Detection")
 
@@ -104,7 +105,7 @@ def interpret_zone(d_mm, s_bp, r_bp):
 
 
 def show_amr_output(output):
-    show_side_by_side(output["image"], output["plotted"])
+    show_side_by_side(output["image"], output["plotted"], width_ratio=IMAGE_WIDTH_RATIO)
 
     if output["counts"].empty:
         st.info("No objects detected. Try lowering the confidence threshold.")
