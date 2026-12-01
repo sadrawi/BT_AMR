@@ -1,3 +1,5 @@
+import base64
+from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
@@ -11,8 +13,10 @@ HEADER_IMAGE_PATHS = (
     BASE_DIR / "SHL.png",
     BASE_DIR / "BT v1.png",
 )
-HEADER_GAP_PX = 3  # space between the logo and the two images
+LOGO_HEIGHT_PX = 90  # display height of the i3L logo
+HEADER_GAP_PX = 3  # vertical space between the logo and the two images
 HEADER_IMAGE_HEIGHT_PX = 200  # display height of the two images (smaller number = smaller images)
+HEADER_ROW_GAP_PX = 16  # horizontal space between the two images
 
 
 def setup_page(page_title, heading):
@@ -41,19 +45,41 @@ def trim_border(img, tolerance=10):
     return img
 
 
-def render_header(heading):
-    header = st.container(gap=HEADER_GAP_PX)
-    if LOGO_PATH.exists():
-        header.image(trim_border(Image.open(LOGO_PATH)))
+def image_to_base64(path):
+    img = trim_border(Image.open(path))
+    buffer = BytesIO()
+    img.save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode()
 
-    image_row = header.container(horizontal=True, gap="small")
+
+def img_tag(path, height_px):
+    data = image_to_base64(path)
+    return (
+        f"<img src='data:image/png;base64,{data}' "
+        f"style='height:{height_px}px; width:auto; max-width:100%; object-fit:contain;'>"
+    )
+
+
+def render_header(heading):
+    logo_html = ""
+    if LOGO_PATH.exists():
+        logo_html = img_tag(LOGO_PATH, LOGO_HEIGHT_PX)
+
+    row_html = ""
     for path in HEADER_IMAGE_PATHS:
         if path.exists():
-            img = trim_border(Image.open(path))
-            display_width = round(HEADER_IMAGE_HEIGHT_PX * img.width / img.height)
-            image_row.image(img, width=display_width)
+            row_html += img_tag(path, HEADER_IMAGE_HEIGHT_PX)
+
     st.markdown(
-        f"<h1 style='text-align: center;'>{heading}</h1>",
+        f"""
+        <div style='display:flex; flex-direction:column; align-items:center; gap:{HEADER_GAP_PX}px;'>
+            <div style='display:flex; justify-content:center;'>{logo_html}</div>
+            <div style='display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:{HEADER_ROW_GAP_PX}px;'>
+                {row_html}
+            </div>
+        </div>
+        <h1 style='text-align:center;'>{heading}</h1>
+        """,
         unsafe_allow_html=True,
     )
 
