@@ -17,7 +17,7 @@ from common import (
 
 AMR_MODEL_PATH = BASE_DIR / "best_amr.pt"
 NONE_OPTION = "(none)"
-IMAGE_WIDTH_RATIO = 0.6  # share of the page width used by the two plate images (smaller = smaller images)
+IMAGE_WIDTH_RATIO = 0.8  # share of the page width used by the two plate images (smaller = smaller images)
 IMAGE_GAP_PX = 128  # space between the original and detected images (bigger number = more space)
 
 setup_page("i3L Antimicrobial Resistance", "i3L AI-based Antimicrobial Resistance Detection")
